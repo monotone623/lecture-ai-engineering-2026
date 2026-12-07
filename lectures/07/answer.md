@@ -2,78 +2,186 @@
 
 ## 演習
 
-<!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
-
 - STEP 3 の plan の最後の行：
-- STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+Plan: 36 to add, 0 to change, 0 to destroy.
+```
 
+- STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック：
+
+```text
+  # aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
+
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
 - STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
-- STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
+Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
+```
 
+- STEP 4 の `cloudfront_distribution_id`：`E3931BGT6VIVPV`
+
+- STEP 5 のログイン前の API の結果：
+
+```text
+HTTP/2 401
+```
+
+- STEP 5 の Lambda のログ：
+
+```text
+2026-12-07T16:49:29.808000+00:00 2026/12/07/[$LATEST]d9a2bf80c78d432f92652000bb4b8642 Using model: us.amazon.nova-lite-v1:0
+2026-12-07T16:49:31.606000+00:00 2026/12/07/[$LATEST]d9a2bf80c78d432f92652000bb4b8642 Bedrock response: {"output": {"message": {"content": [{"text": "こんにちは！私には以下のようなことができます：\n\n1. **情報提供**: 多様なトピックに関する質問に答えます。\n2. **アドバイス**: 一般的なアドバイスを様々な分野で提供します（健康、テクノロジー、教育など）。\n3. **文章作成**: メール、エッセイ、レポート、ブログ記事などの作成を支援します。\n4. **言語翻訳**: 日本語と他の言語（英語、スペイン語、フランス語など）の間で翻訳します。\n5. **学習支援**: 勉強のヒントや資源の紹介、問題解決のサポートを行います。\n6. **クリエイティブなアイデア**: アイデア出しや問題解決のための創造的な提案をします。\n7. **時事問題**: 最新のニュースやトレンドに関する情報を提供します（提供可能な範囲内で）。\n\nその他にも様々な質問やリクエストにお応えできるかもしれません。何か具体的なニーズがあれば教えてください！"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 15, "outputTokens": 221, "totalTokens": 236, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-07T16:49:31.608000+00:00 2026/12/07/[$LATEST]d9a2bf80c78d432f92652000bb4b8642 REPORT RequestId: 16a4fd31-5918-4ad9-ba28-4b3b1ea1a9bb Duration: 3572.92 ms Billed Duration: 3911 ms Memory Size: 128 MB Max Memory Used: 90 MB Init Duration: 337.99 ms
 ```
 
 - 気づき・疑問：
+  - Terraformのplanで作成対象と権限を確認してから、保存した計画をapplyできた。
+  - 画面用のCloudFront URLとAPI用のURLを取り違えたが、用途の違いを確認して解決した。
+  - 画面で回答が返ることに加え、認証情報なしのAPIアクセスが401になることも確認できた。
 
 ## 宿題
 
-<!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
-
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
+- どこまで進んだか：基礎
 - やったこと：
-- 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
+  - 講座用AWSアカウントにSSOで接続し、Studentロールと実行先を確認した。
+  - state用S3バケットを作成し、フロントエンドをビルドした。
+  - Terraformで36件のリソースを作成した。
+  - 招待メールを使ってログインし、日本語の質問に回答が返ることを確認した。
+  - 認証なしのAPIアクセスと、CloudWatch Logsの記録を確認した。
+
+- 基礎の記録：
+
+### 動作
+
+- 確認した質問：「こんにちは。あなたにできることを簡潔に教えてください。」
+- 情報提供・文章作成・翻訳などを挙げた日本語の回答が返った。
+- ログの開始時刻：2026-12-07 16:49:29 UTC（日本時間2026-12-08 01:49:29）
+- モデル：`us.amazon.nova-lite-v1:0`
+- 入力15トークン、出力221トークン、合計236トークン。
+- 終了理由：`end_turn`
+- Lambda実行時間：3,572.92ms。初期化時間：337.99ms。
+- メモリ設定128MB、最大使用量90MB。
+
+### 公開範囲
+
+- CloudFrontの画面はURLを知っていればアクセスできるが、チャットを利用するにはログインが必要。
+- チャットのPOST APIにはCognito認証が設定されている。
+- 認証情報なしのPOSTリクエストは401で拒否された。
+- 許可したメールアドレスのユーザーを管理側で作成する構成で、自由なサインアップはできない。
+- 画面保存用S3バケットは一般公開を禁止し、CloudFront経由で配信する。
+
+### 構成
+
+`terraform state list`で以下のリソースを確認した。
+
+| 役割 | 主なリソース |
+|---|---|
+| 画面の配信 | `aws_cloudfront_distribution.website` |
+| 画面ファイルの保存 | `aws_s3_bucket.website`、`aws_s3_object.frontend`、`aws_s3_object.index_html` |
+| 利用者の認証 | `aws_cognito_user_pool.chatbot`、`aws_cognito_user_pool_client.chatbot`、`aws_cognito_user.allowed[0]` |
+| APIの入口と認証 | `aws_api_gateway_rest_api.chatbot`、`aws_api_gateway_authorizer.cognito`、`aws_api_gateway_method.chat_post` |
+| アプリの処理 | `aws_lambda_function.chat` |
+| Bedrockの呼び出し権限 | `aws_iam_role_policy.chat_lambda_bedrock` |
+| ログ | `aws_cloudwatch_log_group.chat_lambda` |
+
+回答生成にはAmazon BedrockのNova Liteを使用する。Terraformのstateは、アプリ用とは別のS3バケットに保存する。
+
+### 月額試算
+
+無料利用枠を引く前の推論料金を試算した。
+
+- 仮定：100人 × 1日10回 × 月20日＝月20,000回。
+- 1回の入力／出力：今回の実測値15／221トークンを使用。
+- Nova Liteの単価：100万トークン当たり入力0.06 USD、出力0.24 USD。
+- 料金の参考：
+  - https://aws.amazon.com/bedrock/pricing/
+  - https://aws.amazon.com/blogs/machine-learning/prompting-for-the-best-price-performance/
+- 確認日：2026-12-08。
+
+```text
+入力料金＝20,000 × 15 × 0.06 ÷ 1,000,000
+        ＝0.018 USD
+
+出力料金＝20,000 × 221 × 0.24 ÷ 1,000,000
+        ＝1.0608 USD
+
+推論料金合計＝1.0788 USD／月（約1.08 USD）
+```
+
+短い質問1回の実測を全質問に当てはめた概算であり、平均値の測定ではない。会話履歴や質問・回答が長くなると、トークン数と料金は増える。Lambda・API Gateway・CloudFront・S3・CloudWatch Logs・Cognitoなどの料金は、この推論料金に含めていない。
+
 - AI ツールを使った箇所と、自分で確かめた範囲：
+  - AIにはコマンドの説明、エラーの確認、実行結果の整理、月額試算と記録文の作成を支援してもらった。
+  - コマンドの実行、実行先の確認、planの確認、画面へのログイン、質問への回答、401応答とログの確認は自分で行った。
+
 - 気づき・疑問：
+  - デプロイ成功だけではなく、認証・回答・ログまで確かめる必要があると分かった。
+  - stateをS3に保存することで、Codespacesを作り直してもリソースを管理できる。
+  - ログのトークン数を使って料金を試算できるが、実際の利用を見積もるには、複数の質問や会話履歴を含めた測定が必要だと感じた。
+  - Codespacesを停止してもAWSのリソースは残るため、片付けを別に行う必要がある。
 
 ### 実装 の記録
 
-<!-- 実装まで進んだら書きます。 -->
-
-- 変更したところと理由：
-- plan の差分（最後の行と、変わるリソース）：
-- 変更の前後の結果（同じ質問での違い）：
-- 戻し方と、戻した結果：
+未実施。
 
 ### 発展1 の記録
 
-<!-- 発展1 まで進んだら書きます。API キーは書きません。 -->
-
-- 接続先と、使ったモデル：
-- API の仕様（認証・リクエストとレスポンスの形）：
-- API キーの渡し方：
-- 観測した失敗と、その原因・修正の根拠：
-- 動作の結果（Lambda のログなど）：
-- 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：
+未実施。
 
 ### 発展2 の記録
 
-<!-- 発展2 まで進んだら書きます。plan やログは、必要な部分を貼り付けてかまいません（アカウント ID・メールアドレスは伏せます。plan は STEP 3 の手順 5 のコマンドの結果から貼ります）。 -->
-
-- 2-1 判断の基準（Green を出す前に決めたもの）：
-- 2-1 Green の変更：
-- 2-1 各段階の plan の最後の行（エイリアス化・カナリア・切り替え・切り戻し）：
-- 2-1 カナリアの結果（バージョンごとの回数、ログで見た違い）：
-- 2-1 切り替えたか、切り戻したか、その理由：
-- 2-1 切り戻しにかかった時間：
-- 2-1 Terraform を通さずに切り戻したときの plan と、どちらにそろえたか：
-- 2-2 使った AI と、指示（貼り付け）：
-- 2-2 ① デプロイの報告と、自分の判断：
-- 2-2 ② カナリアの状況の報告と、自分の判断：
-- 2-2 ③ 切り替えの報告と、自分の判断：
-- 2-2 AI の誤り・ルールに反した動き、自分で行った 2-1 との違い：
+未実施。
 
 ## 片付け
 
-<!-- 宿題まで書き終え、もう AWS を使わないと決めたときに片付けて、この欄を書いて push します。
-     期限を過ぎても発展を続ける場合は「後で行う」を選んで予定の時期を書き、片付けたらこの欄を書き直して push します。 -->
-
-- 片付けの状況：済 / 後で行う（予定の時期：　　）
-- `terraform destroy` の最後の行：
-- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：
+- 片付けの状況：後で行う（予定の時期：今回の基礎課題の記録・提出後）
+- `terraform destroy` の最後の行：未実施。
+- state用バケットの削除：未実施。
